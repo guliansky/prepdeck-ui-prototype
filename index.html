@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrepDeck — UI-kit & Прототип</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS (Частина 4.1)
+       ========================================================================= */
+    :root {
+      /* Palette: Primary */
+      --color-primary: #4f46e5;
+      --color-primary-hover: #4338ca;
+      --color-primary-active: #3730a3;
+      --color-primary-soft: #eef2ff;
+      --color-primary-border: #c7d2fe;
+
+      /* Palette: Secondary */
+      --color-secondary: #1e293b;
+      --color-secondary-hover: #0f172a;
+      --color-secondary-soft: #f1f5f9;
+
+      /* Palette: Neutral */
+      --color-bg: #f8fafc;
+      --color-surface: #ffffff;
+      --color-surface-muted: #f1f5f9;
+      --color-border: #e2e8f0;
+      --color-border-strong: #cbd5e1;
+      --color-text-primary: #0f172a;
+      --color-text-secondary: #475569;
+      --color-text-muted: #64748b;
+
+      /* Palette: Semantic */
+      --color-success: #16a34a;
+      --color-success-soft: #dcfce7;
+      --color-success-border: #86efac;
+
+      --color-error: #dc2626;
+      --color-error-soft: #fee2e2;
+      --color-error-border: #fca5a5;
+
+      --color-warning: #d97706;
+      --color-warning-soft: #fef3c7;
+      --color-warning-border: #fcd34d;
+
+      /* Typography Scale */
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+      --fs-h1: 2rem;       /* 32px */
+      --lh-h1: 1.2;
+      --fs-h2: 1.5rem;      /* 24px */
+      --lh-h2: 1.3;
+      --fs-h3: 1.125rem;    /* 18px */
+      --lh-h3: 1.4;
+      --fs-body: 0.9375rem; /* 15px */
+      --lh-body: 1.55;
+      --fs-caption: 0.8125rem; /* 13px */
+      --lh-caption: 1.4;
+
+      /* Radii & Spacing */
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 9999px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: var(--fs-body);
+      line-height: var(--lh-body);
+      color: var(--color-text-primary);
+      background: var(--color-bg);
+    }
+
+    h1, h2, h3, p {
+      margin: 0;
+    }
+
+    .t-h1 { font-size: var(--fs-h1); line-height: var(--lh-h1); font-weight: 700; letter-spacing: -0.02em; }
+    .t-h2 { font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: 700; letter-spacing: -0.015em; }
+    .t-h3 { font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 600; }
+    .t-caption { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--color-text-secondary); }
+    .t-muted { color: var(--color-text-muted); }
+
+    code, pre {
+      font-family: var(--font-mono);
+    }
+
+    pre.code-block {
+      margin: 12px 0 0;
+      padding: 12px 14px;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      overflow-x: auto;
+    }
+
+    inline-code, .inline-code {
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--color-surface-muted);
+      color: var(--color-primary-active);
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+    }
+
+    /* =========================================================================
+       UI-KIT COMPONENTS (Частина 4.1 & 4.2)
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: var(--fs-body);
+      font-weight: 600;
+      line-height: 1;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn:active:not(:disabled),
+    .btn.is-active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled,
+    .btn.is-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .btn-primary {
+      background: var(--color-primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled),
+    .btn-primary.is-hover:not(:disabled) {
+      background: var(--color-primary-hover);
+    }
+    .btn-primary:active:not(:disabled),
+    .btn-primary.is-active:not(:disabled) {
+      background: var(--color-primary-active);
+    }
+
+    .btn-secondary {
+      background: var(--color-secondary-soft);
+      color: var(--color-text-primary);
+      border-color: var(--color-border-strong);
+    }
+    .btn-secondary:hover:not(:disabled),
+    .btn-secondary.is-hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--color-text-secondary);
+    }
+    .btn-ghost:hover:not(:disabled),
+    .btn-ghost.is-hover:not(:disabled) {
+      background: var(--color-surface-muted);
+      color: var(--color-text-primary);
+    }
+
+    .btn-danger {
+      background: var(--color-error);
+      color: #ffffff;
+    }
+    .btn-danger:hover:not(:disabled),
+    .btn-danger.is-hover:not(:disabled) {
+      background: #b91c1c;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: var(--fs-caption);
+    }
+
+    .input, .select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-border-strong);
+      background: var(--color-surface);
+      color: var(--color-text-primary);
+      font-family: var(--font-sans);
+      font-size: var(--fs-body);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus, .input.is-focus,
+    .select:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px var(--color-primary-soft);
+    }
+
+    .input.is-error {
+      border-color: var(--color-error);
+      box-shadow: 0 0 0 3px var(--color-error-soft);
+    }
+
+    .card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .badge-neutral { background: var(--color-surface-muted); color: var(--color-text-secondary); }
+    .badge-primary { background: var(--color-primary-soft); color: var(--color-primary-active); border-color: var(--color-primary-border); }
+    .badge-success { background: var(--color-success-soft); color: #15803d; border-color: var(--color-success-border); }
+    .badge-error { background: var(--color-error-soft); color: #b91c1c; border-color: var(--color-error-border); }
+    .badge-warning { background: var(--color-warning-soft); color: #b45309; border-color: var(--color-warning-border); }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--color-surface-muted);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--color-primary);
+      border-radius: var(--radius-pill);
+      transition: width 0.25s ease;
+    }
+
+    .progress-fill.is-success { background: var(--color-success); }
+    .progress-fill.is-warning { background: var(--color-warning); }
+    .progress-fill.is-error { background: var(--color-error); }
+
+    /* =========================================================================
+       LAYOUT & SCREENS (Частина 4.3)
+       ========================================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--color-text-primary);
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--color-primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-tab {
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--color-text-secondary);
+      font-family: var(--font-sans);
+      font-size: var(--fs-caption);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-tab:hover {
+      background: var(--color-surface-muted);
+      color: var(--color-text-primary);
+    }
+
+    .nav-tab.is-active {
+      background: var(--color-primary-soft);
+      color: var(--color-primary-active);
+      border-color: var(--color-primary-border);
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 24px;
+      align-items: center;
+      padding: 32px;
+      border-radius: var(--radius-lg);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    @media (max-width: 820px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 22px;
+      }
+    }
+
+    .filters-bar {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 720px) {
+      .filters-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-border-strong);
+      background: var(--color-surface);
+      color: var(--color-text-primary);
+      font-family: var(--font-sans);
+      font-size: var(--fs-body);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--color-primary);
+      background: var(--color-primary-soft);
+    }
+
+    .option-btn.is-selected {
+      border-color: var(--color-primary);
+      background: var(--color-primary-soft);
+      box-shadow: inset 0 0 0 1px var(--color-primary);
+    }
+
+    .option-btn.is-correct {
+      border-color: var(--color-success);
+      background: var(--color-success-soft);
+      color: #14532d;
+      font-weight: 600;
+    }
+
+    .option-btn.is-wrong {
+      border-color: var(--color-error);
+      background: var(--color-error-soft);
+      color: #7f1d1d;
+    }
+
+    .feedback-box {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+    }
+
+    .feedback-box.is-correct {
+      background: var(--color-success-soft);
+      border-color: var(--color-success-border);
+    }
+
+    .feedback-box.is-wrong {
+      background: var(--color-error-soft);
+      border-color: var(--color-error-border);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    .storybook-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+
+    .story-preview {
+      margin-top: 12px;
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      background: var(--color-bg);
+      border: 1px dashed var(--color-border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .story-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--color-surface);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--color-border);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand" onclick="navigate('home')">
+        <span class="brand-mark">P</span>
+        <span>PrepDeck</span>
+        <span class="badge badge-primary">MVP</span>
+      </button>
+
+      <nav class="nav-tabs" aria-label="Основна навігація">
+        <button class="nav-tab" data-route="home" onclick="navigate('home')">Головна</button>
+        <button class="nav-tab" data-route="catalog" onclick="navigate('catalog')">Каталог тем</button>
+        <button class="nav-tab" data-route="quiz" onclick="navigate('quiz')">Тренажер</button>
+        <button class="nav-tab" data-route="progress" onclick="navigate('progress')">Прогрес</button>
+        <button class="nav-tab" data-route="storybook" onclick="navigate('storybook')">UI-kit (Storybook)</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="app" class="container"></main>
+
+  <!-- Модальне вікно підтвердження скидання прогресу -->
+  <div id="resetModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-card">
+      <h3 id="resetModalTitle" class="t-h3">Скинути весь прогрес?</h3>
+      <p class="t-caption" style="margin-top: 8px;">
+        Результати пройдених колод, історія помилок та статистика готовності у браузері будуть видалені. Цю дію не можна скасувати.
+      </p>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+        <button class="btn btn-secondary btn-sm" onclick="closeResetModal()">Скасувати</button>
+        <button class="btn btn-danger btn-sm" onclick="confirmResetProgress()">Так, скинути</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       ДАНІ КОЛОД ТА ЗАПИТАНЬ (MVP)
+       ========================================================================= */
+    const DECKS = [
+      {
+        id: 'js-core',
+        title: 'JavaScript: Замикання, контекст та Event Loop',
+        track: 'JavaScript',
+        level: 'Junior',
+        minutes: 7,
+        description: 'Ключові питання про лексичне оточення, мікротаски/макротаски та поведінку this.',
+        questions: [
+          {
+            id: 'js-1',
+            prompt: 'Що виведе у консоль наступний фрагмент коду?',
+            code: `for (let i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 0);\n}`,
+            options: ['0, 1, 2', '3, 3, 3', '2, 2, 2', 'ReferenceError'],
+            correctIndex: 0,
+            explanation: 'Ключове слово let створює нову лексичну область видимості для кожної ітерації циклу, тому кожен колбек зберігає власне значення i (0, 1, 2).'
+          },
+          {
+            id: 'js-2',
+            prompt: 'Яка черга виконається першою після завершення синхронного коду?',
+            options: [
+              'Черга макротасків (setTimeout)',
+              'Черга мікротасків (Promise.then / queueMicrotask)',
+              'Обидві одночасно в одному тіку',
+              'Залежить від назви змінної'
+            ],
+            correctIndex: 1,
+            explanation: 'Після кожного кроку call stack Event Loop спочатку повністю спустошує чергу мікротасків (Promise), і лише потім бере наступну макротаску (наприклад, setTimeout).'
+          },
+          {
+            id: 'js-3',
+            prompt: 'Чому стрілкові функції не мають власного this?',
+            options: [
+              'Вони завжди прив’язані до об’єкта window',
+              'Вони успадковують this із зовнішнього лексичного оточення на момент створення',
+              'Вони не можуть викликатися всередині об’єктів',
+              'Тому що в них відсутній прототип'
+            ],
+            correctIndex: 1,
+            explanation: 'Стрілкова функція бере this із контексту, де вона була оголошена, і не змінює його при виклику через call, apply чи bind.'
+          }
+        ]
+      },
+      {
+        id: 'web-a11y',
+        title: 'HTML, CSS та базова доступність (A11y)',
+        track: 'HTML/CSS',
+        level: 'Junior',
+        minutes: 5,
+        description: 'Семантика, фокусування, контрастність та типові UI-помилки на співбесідах.',
+        questions: [
+          {
+            id: 'a11y-1',
+            prompt: 'Який тег найкраще використати для дії, яка змінює стан або відкриває елемент без переходу за новим URL?',
+            options: [
+              '<div onclick="...">',
+              '<span role="link">',
+              '<button type="button">',
+              '<a href="#">'
+            ],
+            correctIndex: 2,
+            explanation: '<button type="button"> за замовчуванням доступний з клавіатури (Tab, Enter, Space) і коректно озвучується скрінрідерами без додаткових милиць.'
+          },
+          {
+            id: 'a11y-2',
+            prompt: 'Що робить властивість box-sizing: border-box?',
+            options: [
+              'Вмикає flex-вирівнювання всередині блока',
+              'Враховує padding і border у заданих width та height',
+              'Прибирає зовнішні відступи margin',
+              'Перетворює inline-елемент на block'
+            ],
+            correctIndex: 1,
+            explanation: 'За border-box ширина і висота елемента не розширюються через внутрішні відступи (padding) та рамки (border), що спрощує передбачувану верстку.'
+          }
+        ]
+      },
+      {
+        id: 'algo-basics',
+        title: 'Алгоритми та складність (Big O)',
+        track: 'Алгоритми',
+        level: 'Middle',
+        minutes: 8,
+        description: 'Оцінка часу виконання, пошук у відсортованих структурах та вибір структур даних.',
+        questions: [
+          {
+            id: 'algo-1',
+            prompt: 'Яка часова складність бінарного пошуку у відсортованому масиві довжини n?',
+            options: ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)'],
+            correctIndex: 1,
+            explanation: 'На кожному кроці пошуковий інтервал зменшується вдвічі, тому кількість кроків зростає логарифмічно — O(log n).'
+          },
+          {
+            id: 'algo-2',
+            prompt: 'Яка структура даних найкраще підходить для перевірки наявності елемента за середній час O(1)?',
+            options: ['Однозв’язний список', 'Стек', 'Хеш-таблиця / Set', 'Черга з пріоритетом для пошуку'],
+            correctIndex: 2,
+            explanation: 'Хеш-таблиця (або Set у JS) обчислює позицію за ключем/значенням і в середньому виконує пошук за O(1).'
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       СТАН ДОДАТКУ ТА LOCALSTORAGE
+       ========================================================================= */
+    const STORAGE_KEY = 'prepdeck_state_v1';
+
+    function getDefaultState() {
+      return {
+        route: 'home',
+        filters: {
+          search: '',
+          track: 'all',
+          level: 'all'
+        },
+        // deckId -> { bestPercent, attempts, lastPercent, wrongQuestionIds: [] }
+        deckStats: {},
+        lastDeckId: 'js-core',
+        // Поточна активна сесія квізу
+        session: null,
+        // Стан для Storybook-демо
+        storybook: {
+          selectedBadge: 'Primary',
+          inputDemoValue: 'React / Event Loop'
+        }
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...getDefaultState(),
+          ...parsed,
+          filters: { ...getDefaultState().filters, ...(parsed.filters || {}) },
+          storybook: { ...getDefaultState().storybook, ...(parsed.storybook || {}) }
+        };
+      } catch {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // ігноруємо помилки квоти сховища
+      }
+    }
+
+    function navigate(route) {
+      state.route = route;
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =========================================================================
+       ЛОГІКА КВІЗУ (USER FLOW)
+       ========================================================================= */
+    function startDeckSession(deckId, onlyWrong = false) {
+      const deck = DECKS.find(d => d.id === deckId) || DECKS[0];
+      let queue = [...deck.questions];
+
+      if (onlyWrong) {
+        const prevWrong = state.deckStats[deck.id]?.wrongQuestionIds || [];
+        const filtered = deck.questions.filter(q => prevWrong.includes(q.id));
+        if (filtered.length > 0) {
+          queue = filtered;
+        }
+      }
+
+      state.lastDeckId = deck.id;
+      state.session = {
+        deckId: deck.id,
+        deckTitle: deck.title,
+        onlyWrong,
+        questionIds: queue.map(q => q.id),
+        currentIndex: 0,
+        selectedOption: null,
+        isChecked: false,
+        answers: [], // { questionId, selectedOption, isCorrect }
+        completed: false
+      };
+      state.route = 'quiz';
+      saveState();
+      render();
+    }
+
+    function selectOption(idx) {
+      if (!state.session || state.session.isChecked) return;
+      state.session.selectedOption = idx;
+      saveState();
+      render();
+    }
+
+    function checkAnswer() {
+      const s = state.session;
+      if (!s || s.selectedOption === null || s.isChecked) return;
+
+      const deck = DECKS.find(d => d.id === s.deckId);
+      const qId = s.questionIds[s.currentIndex];
+      const question = deck.questions.find(q => q.id === qId);
+      const isCorrect = s.selectedOption === question.correctIndex;
+
+      s.isChecked = true;
+      s.answers.push({
+        questionId: question.id,
+        selectedOption: s.selectedOption,
+        isCorrect
+      });
+
+      saveState();
+      render();
+    }
+
+    function nextQuestion() {
+      const s = state.session;
+      if (!s || !s.isChecked) return;
+
+      if (s.currentIndex + 1 < s.questionIds.length) {
+        s.currentIndex += 1;
+        s.selectedOption = null;
+        s.isChecked = false;
+      } else {
+        s.completed = true;
+        finalizeSessionStats(s);
+      }
+
+      saveState();
+      render();
+    }
+
+    function finalizeSessionStats(session) {
+      const total = session.answers.length || 1;
+      const correctCount = session.answers.filter(a => a.isCorrect).length;
+      const percent = Math.round((correctCount / total) * 100);
+      const wrongIds = session.answers.filter(a => !a.isCorrect).map(a => a.questionId);
+
+      const prev = state.deckStats[session.deckId] || {
+        bestPercent: 0,
+        attempts: 0,
+        lastPercent: 0,
+        wrongQuestionIds: []
+      };
+
+      let updatedWrong = [...prev.wrongQuestionIds];
+      if (session.onlyWrong) {
+        // Видаляємо ті питання, які користувач тепер розв'язав правильно
+        const newlyCorrect = session.answers.filter(a => a.isCorrect).map(a => a.questionId);
+        updatedWrong = updatedWrong.filter(id => !newlyCorrect.includes(id));
+      } else {
+        updatedWrong = wrongIds;
+      }
+
+      state.deckStats[session.deckId] = {
+        bestPercent: Math.max(prev.bestPercent, percent),
+        attempts: prev.attempts + 1,
+        lastPercent: percent,
+        wrongQuestionIds: updatedWrong
+      };
+    }
+
+    function openResetModal() {
+      document.getElementById('resetModal').classList.add('is-open');
+    }
+
+    function closeResetModal() {
+      document.getElementById('resetModal').classList.remove('is-open');
+    }
+
+    function confirmResetProgress() {
+      state.deckStats = {};
+      state.session = null;
+      saveState();
+      closeResetModal();
+      render();
+    }
+
+    /* =========================================================================
+       РЕНДЕРИНГ ЕКРАНІВ
+       ========================================================================= */
+    function render() {
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.classList.toggle('is-active', tab.dataset.route === state.route);
+      });
+
+      const app = document.getElementById('app');
+      switch (state.route) {
+        case 'catalog':
+          app.innerHTML = renderCatalog();
+          break;
+        case 'quiz':
+          app.innerHTML = renderQuizOrSummary();
+          break;
+        case 'progress':
+          app.innerHTML = renderProgress();
+          break;
+        case 'storybook':
+          app.innerHTML = renderStorybook();
+          break;
+        case 'home':
+        default:
+          app.innerHTML = renderHome();
+          break;
+      }
+    }
+
+    function renderHome() {
+      const hasProgress = Object.keys(state.deckStats).length > 0;
+      const continueDeck = DECKS.find(d => d.id === state.lastDeckId) || DECKS[0];
+
+      return `
+        <section class="hero">
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div>
+              <span class="badge badge-primary">EdTech • Підготовка до співбесід</span>
+            </div>
+            <h1 class="t-h1">Готуйся до технічних співбесід системно та без зайвого шуму</h1>
+            <p class="t-caption" style="font-size: 0.95rem;">
+              Короткі тематичні квіз-сесії, миттєвий розбір кожної відповіді та карта готовності за темами. Усе працює одразу в браузері без складної реєстрації.
+            </p>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px;">
+              <button class="btn btn-primary" onclick="navigate('catalog')">Почати підготовку</button>
+              ${hasProgress ? `
+                <button class="btn btn-secondary" onclick="startDeckSession('${continueDeck.id}')">
+                  Продовжити: ${escapeHtml(continueDeck.track)}
+                </button>
+              ` : `
+                <button class="btn btn-secondary" onclick="navigate('storybook')">Переглянути UI-kit</button>
+              `}
+            </div>
+          </div>
+
+          <div class="card" style="background: var(--color-bg); display: flex; flex-direction: column; gap: 12px;">
+            <div class="t-caption" style="font-weight: 600; color: var(--color-text-primary);">Як влаштований тренажер</div>
+            <div class="card" style="padding: 14px;">
+              <div class="t-caption">1. Обери тему або слабку зону</div>
+              <div class="t-h3" style="margin-top: 2px;">Колоди 5–8 хв</div>
+            </div>
+            <div class="card" style="padding: 14px;">
+              <div class="t-caption">2. Перевір відповідь із поясненням</div>
+              <div class="t-h3" style="margin-top: 2px;">Миттєвий фідбек</div>
+            </div>
+            <div class="card" style="padding: 14px;">
+              <div class="t-caption">3. Закріпи лише помилки</div>
+              <div class="t-h3" style="margin-top: 2px;">Карта готовності</div>
+            </div>
+          </div>
+        </section>
+
+        <section style="margin-top: 28px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 12px; flex-wrap: wrap;">
+            <h2 class="t-h2">Доступні напрямки</h2>
+            <button class="btn btn-ghost btn-sm" onclick="navigate('catalog')">Усі колоди →</button>
+          </div>
+          <div class="grid-3">
+            ${DECKS.map(deck => renderDeckCard(deck)).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderCatalog() {
+      const { search, track, level } = state.filters;
+      const tracks = ['all', ...new Set(DECKS.map(d => d.track))];
+      const levels = ['all', ...new Set(DECKS.map(d => d.level))];
+
+      const filtered = DECKS.filter(deck => {
+        const matchesTrack = track === 'all' || deck.track === track;
+        const matchesLevel = level === 'all' || deck.level === level;
+        const q = search.trim().toLowerCase();
+        const matchesSearch = !q ||
+          deck.title.toLowerCase().includes(q) ||
+          deck.description.toLowerCase().includes(q) ||
+          deck.track.toLowerCase().includes(q);
+        return matchesTrack && matchesLevel && matchesSearch;
+      });
+
+      return `
+        <div style="margin-bottom: 20px;">
+          <h1 class="t-h1">Каталог тем і колод</h1>
+          <p class="t-caption" style="margin-top: 6px;">Оберіть тематичну колоду, щоб розпочати тренувальну сесію.</p>
+        </div>
+
+        <div class="filters-bar">
+          <input
+            class="input"
+            type="search"
+            placeholder="Пошук за темою чи ключовим словом..."
+            value="${escapeHtml(search)}"
+            oninput="state.filters.search = this.value; saveState(); render();"
+          />
+          <select class="select" onchange="state.filters.track = this.value; saveState(); render();">
+            ${tracks.map(t => `<option value="${escapeHtml(t)}" ${track === t ? 'selected' : ''}>${t === 'all' ? 'Усі напрямки' : escapeHtml(t)}</option>`).join('')}
+          </select>
+          <select class="select" onchange="state.filters.level = this.value; saveState(); render();">
+            ${levels.map(l => `<option value="${escapeHtml(l)}" ${level === l ? 'selected' : ''}>${l === 'all' ? 'Будь-який рівень' : escapeHtml(l)}</option>`).join('')}
+          </select>
+        </div>
+
+        ${filtered.length === 0 ? `
+          <div class="card" style="text-align: center; padding: 36px;">
+            <p class="t-h3">Нічого не знайдено</p>
+            <p class="t-caption" style="margin-top: 6px;">Спробуйте змінити фільтри або пошуковий запит.</p>
+            <button class="btn btn-secondary btn-sm" style="margin-top: 14px;" onclick="state.filters = { search: '', track: 'all', level: 'all' }; saveState(); render();">
+              Скинути фільтри
+            </button>
+          </div>
+        ` : `
+          <div class="grid-3">
+            ${filtered.map(deck => renderDeckCard(deck)).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    function renderDeckCard(deck) {
+      const stat = state.deckStats[deck.id];
+      const progressPercent = stat ? stat.bestPercent : 0;
+      const levelBadge = deck.level === 'Junior' ? 'badge-success' : 'badge-warning';
+
+      return `
+        <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 16px;">
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+              <span class="badge badge-primary">${escapeHtml(deck.track)}</span>
+              <span class="badge ${levelBadge}">${escapeHtml(deck.level)}</span>
+            </div>
+            <h3 class="t-h3">${escapeHtml(deck.title)}</h3>
+            <p class="t-caption">${escapeHtml(deck.description)}</p>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--color-text-secondary); margin-bottom: 6px;">
+                <span>${deck.questions.length} питань • ~${deck.minutes} хв</span>
+                <span>Найкращий результат: ${progressPercent}%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill ${progressPercent >= 70 ? 'is-success' : progressPercent > 0 ? 'is-warning' : ''}" style="width: ${progressPercent}%;"></div>
+              </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="startDeckSession('${deck.id}')">
+              ${stat ? 'Пройти ще раз' : 'Почати колоду'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuizOrSummary() {
+      const s = state.session;
+      if (!s) {
+        return `
+          <div class="card" style="text-align: center; padding: 36px;">
+            <h2 class="t-h2">Активна сесія відсутня</h2>
+            <p class="t-caption" style="margin-top: 8px;">Оберіть колоду в каталозі, щоб почати проходження квізу.</p>
+            <button class="btn btn-primary" style="margin-top: 16px;" onclick="navigate('catalog')">Перейти до каталогу</button>
+          </div>
+        `;
+      }
+
+      if (s.completed) {
+        return renderSummary(s);
+      }
+
+      const deck = DECKS.find(d => d.id === s.deckId);
+      const qId = s.questionIds[s.currentIndex];
+      const question = deck.questions.find(q => q.id === qId);
+      const total = s.questionIds.length;
+      const stepPercent = Math.round(((s.currentIndex + (s.isChecked ? 1 : 0)) / total) * 100);
+      const isLast = s.currentIndex + 1 === total;
+      const isAnswerCorrect = s.isChecked && s.selectedOption === question.correctIndex;
+
+      return `
+        <div style="max-width: 760px; margin: 0 auto;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap;">
+            <div>
+              <span class="badge ${s.onlyWrong ? 'badge-warning' : 'badge-neutral'}">
+                ${s.onlyWrong ? 'Режим: Робота над помилками' : escapeHtml(deck.track)}
+              </span>
+              <span class="t-caption" style="margin-left: 8px;">${escapeHtml(s.deckTitle)}</span>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="navigate('catalog')">Вийти до каталогу</button>
+          </div>
+
+          <div style="margin-bottom: 18px;">
+            <div style="display: flex; justify-content: space-between; font-size: 13px; color: var(--color-text-secondary); margin-bottom: 6px;">
+              <span>Питання ${s.currentIndex + 1} з ${total}</span>
+              <span>${stepPercent}%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width: ${stepPercent}%;"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="t-h2" style="font-size: 1.25rem;">${escapeHtml(question.prompt)}</h2>
+            ${question.code ? `<pre class="code-block"><code>${escapeHtml(question.code)}</code></pre>` : ''}
+
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 20px;">
+              ${question.options.map((opt, idx) => {
+                let classes = 'option-btn';
+                if (!s.isChecked && s.selectedOption === idx) {
+                  classes += ' is-selected';
+                }
+                if (s.isChecked) {
+                  if (idx === question.correctIndex) {
+                    classes += ' is-correct';
+                  } else if (idx === s.selectedOption && idx !== question.correctIndex) {
+                    classes += ' is-wrong';
+                  }
+                }
+
+                const marker = s.isChecked
+                  ? (idx === question.correctIndex ? '✓ Правильно' : (idx === s.selectedOption ? '✕ Ваш вибір' : ''))
+                  : '';
+
+                return `
+                  <button
+                    class="${classes}"
+                    ${s.isChecked ? 'disabled' : ''}
+                    onclick="selectOption(${idx})"
+                  >
+                    <span><strong>${String.fromCharCode(65 + idx)}.</strong> ${escapeHtml(opt)}</span>
+                    ${marker ? `<span class="badge ${idx === question.correctIndex ? 'badge-success' : 'badge-error'}">${marker}</span>` : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${s.isChecked ? `
+              <div class="feedback-box ${isAnswerCorrect ? 'is-correct' : 'is-wrong'}">
+                <div style="font-weight: 700; margin-bottom: 4px;">
+                  ${isAnswerCorrect ? 'Вірно! Чудовий розбір.' : 'Є помилка — розберемо логіку.'}
+                </div>
+                <p class="t-caption" style="color: var(--color-text-primary);">${escapeHtml(question.explanation)}</p>
+              </div>
+            ` : ''}
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+              ${!s.isChecked ? `
+                <button
+                  class="btn btn-primary"
+                  ${s.selectedOption === null ? 'disabled' : ''}
+                  onclick="checkAnswer()"
+                >
+                  Перевірити
+                </button>
+              ` : `
+                <button class="btn btn-primary" onclick="nextQuestion()">
+                  ${isLast ? 'Завершити сесію' : 'Наступне питання →'}
+                </button>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSummary(session) {
+      const deck = DECKS.find(d => d.id === session.deckId);
+      const total = session.answers.length;
+      const correct = session.answers.filter(a => a.isCorrect).length;
+      const percent = total ? Math.round((correct / total) * 100) : 0;
+
+      const wrongItems = session.answers
+        .filter(a => !a.isCorrect)
+        .map(a => ({
+          question: deck.questions.find(q => q.id === a.questionId),
+          selectedOption: a.selectedOption
+        }));
+
+      return `
+        <div style="max-width: 760px; margin: 0 auto;">
+          <div class="card">
+            <span class="badge ${percent >= 70 ? 'badge-success' : 'badge-warning'}">
+              ${percent >= 70 ? 'Впевнений результат' : 'Потребує закріплення'}
+            </span>
+            <h1 class="t-h1" style="margin-top: 10px;">Підсумок сесії</h1>
+            <p class="t-caption" style="margin-top: 4px;">${escapeHtml(session.deckTitle)}</p>
+
+            <div class="kpi-grid" style="margin-top: 20px; margin-bottom: 16px;">
+              <div class="card" style="background: var(--color-bg);">
+                <div class="t-caption">Правильних відповідей</div>
+                <div class="kpi-value">${correct} / ${total}</div>
+              </div>
+              <div class="card" style="background: var(--color-bg);">
+                <div class="t-caption">Точність</div>
+                <div class="kpi-value">${percent}%</div>
+              </div>
+              <div class="card" style="background: var(--color-bg);">
+                <div class="t-caption">Помилок у сесії</div>
+                <div class="kpi-value">${wrongItems.length}</div>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              ${wrongItems.length > 0 ? `
+                <button class="btn btn-primary" onclick="startDeckSession('${deck.id}', true)">
+                  Пройти лише помилкові питання (${wrongItems.length})
+                </button>
+              ` : ''}
+              <button class="btn btn-secondary" onclick="navigate('catalog')">Повернутися до каталогу тем</button>
+              <button class="btn btn-ghost" onclick="navigate('progress')">Відкрити дашборд прогресу</button>
+            </div>
+          </div>
+
+          ${wrongItems.length > 0 ? `
+            <div style="margin-top: 24px;">
+              <h2 class="t-h2" style="margin-bottom: 12px;">Питання для повторення</h2>
+              <div style="display: flex; flex-direction: column; gap: 12px;">
+                ${wrongItems.map(item => `
+                  <div class="card">
+                    <div class="t-h3">${escapeHtml(item.question.prompt)}</div>
+                    <p class="t-caption" style="margin-top: 8px; color: #b91c1c;">
+                      Ваш варіант: ${escapeHtml(item.question.options[item.selectedOption] ?? '—')}
+                    </p>
+                    <p class="t-caption" style="margin-top: 4px; color: #15803d; font-weight: 600;">
+                      Правильна відповідь: ${escapeHtml(item.question.options[item.question.correctIndex])}
+                    </p>
+                    <p class="t-caption" style="margin-top: 8px;">${escapeHtml(item.question.explanation)}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderProgress() {
+      const statsEntries = Object.values(state.deckStats);
+      const completedDecksCount = statsEntries.length;
+      const avgBest = completedDecksCount
+        ? Math.round(statsEntries.reduce((acc, s) => acc + s.bestPercent, 0) / completedDecksCount)
+        : 0;
+      const totalAttempts = statsEntries.reduce((acc, s) => acc + s.attempts, 0);
+
+      return `
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;">
+          <div>
+            <h1 class="t-h1">Дашборд прогресу та карта готовності</h1>
+            <p class="t-caption" style="margin-top: 6px;">Теми з результатом нижче 60% підсвічуються як «слабкі зони» для швидкого повторення.</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="openResetModal()">Скинути прогрес</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="card">
+            <div class="t-caption">Опрацьовано колод</div>
+            <div class="kpi-value">${completedDecksCount} / ${DECKS.length}</div>
+          </div>
+          <div class="card">
+            <div class="t-caption">Середня готовність</div>
+            <div class="kpi-value">${avgBest}%</div>
+          </div>
+          <div class="card">
+            <div class="t-caption">Всього сесій пройдено</div>
+            <div class="kpi-value">${totalAttempts}</div>
+          </div>
+        </div>
+
+        <h2 class="t-h2" style="margin-bottom: 12px;">Готовність за темами</h2>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          ${DECKS.map(deck => {
+            const st = state.deckStats[deck.id];
+            const score = st ? st.bestPercent : 0;
+            const hasAttempt = Boolean(st);
+            const isWeak = hasAttempt && score < 60;
+            const isStrong = hasAttempt && score >= 70;
+
+            let statusBadge = '<span class="badge badge-neutral">Не розпочато</span>';
+            let fillClass = '';
+            if (isWeak) {
+              statusBadge = '<span class="badge badge-error">Слабка зона (&lt;60%)</span>';
+              fillClass = 'is-error';
+            } else if (isStrong) {
+              statusBadge = '<span class="badge badge-success">Впевнено</span>';
+              fillClass = 'is-success';
+            } else if (hasAttempt) {
+              statusBadge = '<span class="badge badge-warning">Середній рівень</span>';
+              fillClass = 'is-warning';
+            }
+
+            return `
+              <div class="card" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+                <div style="flex: 1 1 320px;">
+                  <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <h3 class="t-h3">${escapeHtml(deck.title)}</h3>
+                    ${statusBadge}
+                  </div>
+                  <div style="margin-top: 10px; max-width: 420px;">
+                    <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px;">
+                      <span>Найкращий результат</span>
+                      <span>${score}%</span>
+                    </div>
+                    <div class="progress-track">
+                      <div class="progress-fill ${fillClass}" style="width: ${score}%;"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  ${st && st.wrongQuestionIds.length > 0 ? `
+                    <button class="btn btn-secondary btn-sm" onclick="startDeckSession('${deck.id}', true)">
+                      Повторити помилки (${st.wrongQuestionIds.length})
+                    </button>
+                  ` : ''}
+                  <button class="btn btn-primary btn-sm" onclick="startDeckSession('${deck.id}')">
+                    ${isWeak ? 'Підтягнути тему' : 'Запустити сесію'}
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderStorybook() {
+      return `
+        <div style="margin-bottom: 20px;">
+          <span class="badge badge-primary">Design System & Component Stories</span>
+          <h1 class="t-h1" style="margin-top: 8px;">PrepDeck UI-kit (Storybook)</h1>
+          <p class="t-caption" style="margin-top: 6px;">
+            Окремі сторі компонентів із демонстрацією базових станів та дизайн-токенів для Частини 4 звіту.
+          </p>
+        </div>
+
+        <div class="storybook-grid">
+          <!-- Story 1: Buttons -->
+          <div class="card">
+            <div class="t-caption">Story 01 • Actions</div>
+            <h3 class="t-h3" style="margin-top: 4px;">Button States</h3>
+            <div class="story-preview">
+              <div class="story-row">
+                <button class="btn btn-primary btn-sm">Default</button>
+                <button class="btn btn-primary btn-sm is-hover">Hover</button>
+                <button class="btn btn-primary btn-sm is-active">Active</button>
+                <button class="btn btn-primary btn-sm is-disabled" disabled>Disabled</button>
+              </div>
+              <div class="story-row">
+                <button class="btn btn-secondary btn-sm">Secondary</button>
+                <button class="btn btn-ghost btn-sm">Ghost</button>
+                <button class="btn btn-danger btn-sm">Danger</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Story 2: Inputs & Controls -->
+          <div class="card">
+            <div class="t-caption">Story 02 • Forms</div>
+            <h3 class="t-h3" style="margin-top: 4px;">Input & Validation States</h3>
+            <div class="story-preview">
+              <input class="input" type="text" value="${escapeHtml(state.storybook.inputDemoValue)}" placeholder="Default input" oninput="state.storybook.inputDemoValue = this.value; saveState();" />
+              <input class="input is-focus" type="text" value="Focused state" readonly />
+              <input class="input is-error" type="text" value="Error / invalid state" readonly />
+            </div>
+          </div>
+
+          <!-- Story 3: Semantic Badges & Progress -->
+          <div class="card">
+            <div class="t-caption">Story 03 • Feedback & Status</div>
+            <h3 class="t-h3" style="margin-top: 4px;">Badges & Progress Bars</h3>
+            <div class="story-preview">
+              <div class="story-row">
+                <span class="badge badge-primary">Primary</span>
+                <span class="badge badge-success">Success</span>
+                <span class="badge badge-warning">Warning</span>
+                <span class="badge badge-error">Error</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill is-success" style="width: 85%;"></div></div>
+              <div class="progress-track"><div class="progress-fill is-warning" style="width: 55%;"></div></div>
+              <div class="progress-track"><div class="progress-fill is-error" style="width: 30%;"></div></div>
+            </div>
+          </div>
+
+          <!-- Story 4: Typography Tokens -->
+          <div class="card">
+            <div class="t-caption">Story 04 • Typography Scale</div>
+            <h3 class="t-h3" style="margin-top: 4px;">Headings, Body & Mono</h3>
+            <div class="story-preview">
+              <div class="t-h2">H2 Heading (24px)</div>
+              <div class="t-h3">H3 Subheading (18px)</div>
+              <p class="t-caption" style="color: var(--color-text-primary);">Body / Caption text for reading explanations.</p>
+              <div><span class="inline-code">const ready = true;</span></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    render();
+  </script>
+</body>
+</html>
